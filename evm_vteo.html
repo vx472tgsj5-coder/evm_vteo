@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ЭВМ: риск ранних ВТЭО</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .card { max-width: 720px; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px; }
+    label { display: block; margin-top: 12px; font-weight: 700; }
+    input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; }
+    button { margin-top: 14px; padding: 10px 14px; border: 0; border-radius: 10px; font-size: 16px; background: #7A4ABB; color: #fff; cursor: pointer; }
+    .result { margin-top: 14px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f9fafb; font-weight: 700; }
+    .small { margin-top: 10px; font-size: 13px; color: #6b7280; }
+    .mono { font-family: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ЭВМ прогноза "раннего" ТГВ (3±1 сутки)</h2>
+    <p>
+      Ввод: лейкоциты при поступлении и баллы по Padua.<br />
+      Пороговые значения: лейкоциты &gt; <span class="mono">10.6</span> (×10^9/л) и Padua &gt; <span class="mono">5</span>.
+    </p>
+
+    <label for="leu">Лейкоциты при поступлении (×10^9/л)</label>
+    <input id="leu" type="text" inputmode="decimal" placeholder="Например: 12.4" />
+
+    <label for="padua">Шкала Padua (баллы)</label>
+    <input id="padua" type="text" inputmode="numeric" placeholder="Например: 6" />
+
+    <button id="calcBtn" type="button">Рассчитать</button>
+
+    <div id="out" class="result">Введите значения и нажмите "Рассчитать".</div>
+
+    <div class="small">
+      Примечание: это вычислитель риска по исследовательской модели; клиническое решение принимает врач с учетом противопоказаний и риска кровотечений.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function parseNumber(value) {
+        // разрешаем и точку, и запятую
+        var v = String(value || "").trim().replace(",", ".");
+        if (v === "") return NaN;
+        return Number(v);
+      }
+
+      function calc() {
+        var leu = parseNumber(document.getElementById("leu").value);
+        var padua = parseNumber(document.getElementById("padua").value);
+
+        if (!isFinite(leu) || !isFinite(padua)) {
+          document.getElementById("out").textContent =
+            "Ошибка: введите корректные числа. Пример: лейкоциты 12.4, Padua 6.";
+          return;
+        }
+
+        // предикторы модели
+        var leuPred = leu > 10.6;
+        var paduaPred = padua > 5;
+
+        // баллы 0..2
+        var score = (leuPred ? 1 : 0) + (paduaPred ? 1 : 0);
+
+        var risk;
+        if (score === 0) risk = "Низкий риск (0 баллов из 2)";
+        else if (score === 1) risk = "Умеренный риск (1 балл из 2)";
+        else risk = "Высокий риск (2 балла из 2)";
+
+        document.getElementById("out").textContent =
+          "Результат ЭВМ: " + risk +
+          " | Лейкоциты >10.6: " + (leuPred ? "ДА" : "НЕТ") +
+          " | Padua >5: " + (paduaPred ? "ДА" : "НЕТ");
+      }
+
+      document.getElementById("calcBtn").addEventListener("click", calc);
+    })();
+  </script>
+</body>
+</html>
